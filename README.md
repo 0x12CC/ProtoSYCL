@@ -96,6 +96,26 @@ cmake --build build
 ./build/sycl_app
 ```
 
+## Research
+
+If you use ProtoSYCL in your research, please cite our paper:
+
+```
+@inproceedings{protosycl_2026,
+  address = {New York, NY, USA},
+  series = {{IWOCL} '26},
+  title = {{ProtoSYCL}: {A} {Sample} {Implementation} of a {SYCL} {Compiler} for {Conformance} {Test} {Suite} {Development}},
+  isbn = {9798400724992},
+  doi = {10.1145/3811257.3811263},
+  booktitle = {Proceedings of the {International} {Workshop} on {OpenCL} and {SYCL}},
+  publisher = {Association for Computing Machinery},
+  author = {Aziz, Michael and Labiche, Yvan},
+  month = jul,
+  year = {2026},
+  pages = {1--11},
+}
+```
+
 ## License
 
 ProtoSYCL is licensed under the MIT License. See the `LICENSE` file for details.
