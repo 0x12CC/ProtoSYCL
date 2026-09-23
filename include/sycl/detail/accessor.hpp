@@ -34,6 +34,12 @@ namespace sycl {
 
 template <typename DataT, int Dimensions, access_mode AccessMode,
           target AccessTarget, access::placeholder IsPlaceholder>
+struct is_property_of<property::no_init, accessor<DataT, Dimensions, AccessMode,
+                                                  AccessTarget, IsPlaceholder>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode,
+          target AccessTarget, access::placeholder IsPlaceholder>
 void register_accessor(handler &,
                        const accessor<DataT, Dimensions, AccessMode,
                                       AccessTarget, IsPlaceholder> &);

@@ -26,6 +26,11 @@ template <typename DataT, int Dimensions> struct host_accessor_impl {
 } // namespace detail
 
 template <typename DataT, int Dimensions, access_mode AccessMode>
+struct is_property_of<property::no_init,
+                      host_accessor<DataT, Dimensions, AccessMode>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode>
 class host_accessor {
 public:
   using value_type =

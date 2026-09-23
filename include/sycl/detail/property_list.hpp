@@ -18,7 +18,8 @@ template <typename Property> struct is_property : std::false_type {};
 template <typename Property>
 inline constexpr bool is_property_v = is_property<Property>::value;
 
-template <typename Property, typename SyclObject> struct is_property_of;
+template <typename Property, typename SyclObject>
+struct is_property_of : std::false_type {};
 
 template <typename Property, typename SyclObject>
 inline constexpr bool is_property_of_v =

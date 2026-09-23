@@ -149,15 +149,110 @@ get_image_impl(sampled_image<Dimensions, AllocatorT> &);
 
 namespace sycl {
 
+namespace property::image {
+
+class use_host_ptr {
+public:
+  use_host_ptr() = default;
+};
+
+class use_mutex {
+public:
+  use_mutex(std::mutex &mutexRef) : m_value{&mutexRef} {}
+
+  std::mutex *get_mutex_ptr() const { return m_value; }
+
+private:
+  std::mutex *m_value;
+};
+
+class context_bound {
+public:
+  context_bound(context boundContext) : m_boundContext{boundContext} {}
+
+  context get_context() const { return m_boundContext; }
+
+private:
+  context m_boundContext;
+};
+
+} // namespace property::image
+
+template <>
+struct is_property<property::image::use_host_ptr> : std::true_type {};
+template <> struct is_property<property::image::use_mutex> : std::true_type {};
+template <>
+struct is_property<property::image::context_bound> : std::true_type {};
+
 template <typename DataT, int Dimensions, access_mode AccessMode,
           image_target AccessTarget = image_target::device>
 class unsampled_image_accessor;
+
+template <typename DataT, int Dimensions, access_mode AccessMode,
+          image_target AccessTarget>
+struct is_property_of<
+    property::image::use_host_ptr,
+    unsampled_image_accessor<DataT, Dimensions, AccessMode, AccessTarget>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode,
+          image_target AccessTarget>
+struct is_property_of<
+    property::image::use_mutex,
+    unsampled_image_accessor<DataT, Dimensions, AccessMode, AccessTarget>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode,
+          image_target AccessTarget>
+struct is_property_of<
+    property::image::context_bound,
+    unsampled_image_accessor<DataT, Dimensions, AccessMode, AccessTarget>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode,
+          image_target AccessTarget>
+struct is_property_of<
+    property::no_init,
+    unsampled_image_accessor<DataT, Dimensions, AccessMode, AccessTarget>>
+    : std::true_type {};
 
 template <typename DataT, int Dimensions = 1,
           access_mode AccessMode =
               (std::is_const_v<DataT> ? access_mode::read
                                       : access_mode::read_write)>
 class host_unsampled_image_accessor;
+
+template <typename DataT, int Dimensions, access_mode AccessMode>
+struct is_property_of<
+    property::image::use_host_ptr,
+    host_unsampled_image_accessor<DataT, Dimensions, AccessMode>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode>
+struct is_property_of<
+    property::image::use_mutex,
+    host_unsampled_image_accessor<DataT, Dimensions, AccessMode>>
+    : std::true_type {};
+
+template <typename DataT, int Dimensions, access_mode AccessMode>
+struct is_property_of<property::no_init, host_unsampled_image_accessor<
+                                             DataT, Dimensions, AccessMode>>
+    : std::true_type {};
+
+template <int Dimensions, typename AllocatorT>
+struct is_property_of<property::image::use_host_ptr,
+                      unsampled_image<Dimensions, AllocatorT>>
+    : std::true_type {};
+
+template <int Dimensions, typename AllocatorT>
+struct is_property_of<property::image::use_mutex,
+                      unsampled_image<Dimensions, AllocatorT>>
+    : std::true_type {};
+
+template <int Dimensions, typename AllocatorT>
+struct is_property_of<property::image::context_bound,
+                      unsampled_image<Dimensions, AllocatorT>>
+    : std::true_type {};
 
 template <int Dimensions, typename AllocatorT> class unsampled_image {
 public:
@@ -496,6 +591,21 @@ template <typename DataT, int Dimensions,
 class sampled_image_accessor;
 
 template <typename DataT, int Dimensions> class host_sampled_image_accessor;
+
+template <int Dimensions, typename AllocatorT>
+struct is_property_of<property::image::use_host_ptr,
+                      sampled_image<Dimensions, AllocatorT>> : std::true_type {
+};
+
+template <int Dimensions, typename AllocatorT>
+struct is_property_of<property::image::use_mutex,
+                      sampled_image<Dimensions, AllocatorT>> : std::true_type {
+};
+
+template <int Dimensions, typename AllocatorT>
+struct is_property_of<property::image::context_bound,
+                      sampled_image<Dimensions, AllocatorT>> : std::true_type {
+};
 
 template <int Dimensions, typename AllocatorT> class sampled_image {
 public:

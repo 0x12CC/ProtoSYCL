@@ -95,9 +95,23 @@ private:
 
 template <>
 struct is_property<property::buffer::use_host_ptr> : std::true_type {};
+
+template <typename T, int Dimensions, typename AllocatorT>
+struct is_property_of<property::buffer::use_host_ptr,
+                      buffer<T, Dimensions, AllocatorT>> : std::true_type {};
+
 template <> struct is_property<property::buffer::use_mutex> : std::true_type {};
+
+template <typename T, int Dimensions, typename AllocatorT>
+struct is_property_of<property::buffer::use_mutex,
+                      buffer<T, Dimensions, AllocatorT>> : std::true_type {};
+
 template <>
 struct is_property<property::buffer::context_bound> : std::true_type {};
+
+template <typename T, int Dimensions, typename AllocatorT>
+struct is_property_of<property::buffer::context_bound,
+                      buffer<T, Dimensions, AllocatorT>> : std::true_type {};
 
 template <typename T, int Dimensions, typename AllocatorT> class buffer {
 public:

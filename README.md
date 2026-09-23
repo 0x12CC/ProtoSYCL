@@ -1,6 +1,6 @@
 # ProtoSYCL
 
-ProtoSYCL is a sample compiler implementation of SYCL 2020. It is primarily intended for developing SYCL test cases. In its current state, it can pass 68 of the 72 test categories in the [CTS](https://github.com/KhronosGroup/SYCL-CTS).
+ProtoSYCL is a sample compiler implementation of SYCL 2020. It is primarily intended for developing SYCL test cases. In its current state, it can pass 70 of the 72 test categories in the [CTS](https://github.com/KhronosGroup/SYCL-CTS).
 
 > [!WARNING]
 > This SYCL implementation is a research project and is **NOT** intended for use in a production environment.

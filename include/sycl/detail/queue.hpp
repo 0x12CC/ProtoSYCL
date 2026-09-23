@@ -39,10 +39,29 @@ struct queue_impl {
 
 namespace sycl {
 
+class queue;
+
 namespace info::queue {
 struct context : detail::descriptor<sycl::context> {};
 struct device : detail::descriptor<sycl::device> {};
 } // namespace info::queue
+
+namespace property::queue {
+struct enable_profiling {};
+struct in_order {};
+}; // namespace property::queue
+
+template <>
+struct is_property<property::queue::enable_profiling> : std::true_type {};
+
+template <>
+struct is_property_of<property::queue::enable_profiling, queue>
+    : std::true_type {};
+
+template <> struct is_property<property::queue::in_order> : std::true_type {};
+
+template <>
+struct is_property_of<property::queue::in_order, queue> : std::true_type {};
 
 class queue {
 public:
