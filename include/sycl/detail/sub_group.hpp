@@ -1,6 +1,9 @@
 #pragma once
 
+#include <barrier>
+#include <cstddef>
 #include <cstdint>
+#include <vector>
 
 #include "id.hpp"
 #include "memory_scope.hpp"
@@ -11,8 +14,16 @@ namespace sycl {
 class sub_group;
 
 namespace detail {
-sub_group make_sub_group(std::uint32_t, std::uint32_t, std::uint32_t,
-                         std::uint32_t, std::uint32_t);
+
+sub_group make_sub_group(std::barrier<> *,
+                         std::vector<std::vector<std::byte>> *, std::uint32_t,
+                         std::uint32_t, std::uint32_t, std::uint32_t,
+                         std::uint32_t);
+
+std::barrier<> *get_barrier(sycl::sub_group &);
+
+std::vector<std::vector<std::byte>> *get_scratch(sycl::sub_group &);
+
 } // namespace detail
 
 class sub_group {
@@ -46,16 +57,26 @@ public:
   bool leader() const { return get_local_linear_id() == 0; }
 
 private:
-  sub_group(std::uint32_t local_id, std::uint32_t local_range,
+  sub_group(std::barrier<> *barrier,
+            std::vector<std::vector<std::byte>> *scratch,
+            std::uint32_t local_id, std::uint32_t local_range,
             std::uint32_t group_id, std::uint32_t group_range,
             std::uint32_t max_local_range)
-      : m_local_id{local_id}, m_local_range{local_range}, m_group_id{group_id},
+      : m_barrier{barrier}, m_scratch{scratch}, m_local_id{local_id},
+        m_local_range{local_range}, m_group_id{group_id},
         m_group_range{group_range}, m_max_local_range{max_local_range} {}
 
-  friend sub_group sycl::detail::make_sub_group(std::uint32_t, std::uint32_t,
-                                                std::uint32_t, std::uint32_t,
-                                                std::uint32_t);
+  friend sub_group sycl::detail::make_sub_group(
+      std::barrier<> *, std::vector<std::vector<std::byte>> *, std::uint32_t,
+      std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 
+  friend std::barrier<> *sycl::detail::get_barrier(sycl::sub_group &);
+
+  friend std::vector<std::vector<std::byte>> *
+  sycl::detail::get_scratch(sycl::sub_group &);
+
+  std::barrier<> *m_barrier;
+  std::vector<std::vector<std::byte>> *m_scratch;
   std::uint32_t m_local_id;
   std::uint32_t m_local_range;
   std::uint32_t m_group_id;
@@ -63,13 +84,21 @@ private:
   std::uint32_t m_max_local_range;
 };
 
-inline sub_group detail::make_sub_group(std::uint32_t local_id,
-                                        std::uint32_t local_range,
-                                        std::uint32_t group_id,
-                                        std::uint32_t group_range,
-                                        std::uint32_t max_local_range) {
-  return sub_group{local_id, local_range, group_id, group_range,
-                   max_local_range};
+inline sub_group detail::make_sub_group(
+    std::barrier<> *barrier, std::vector<std::vector<std::byte>> *scratch,
+    std::uint32_t local_id, std::uint32_t local_range, std::uint32_t group_id,
+    std::uint32_t group_range, std::uint32_t max_local_range) {
+  return sub_group{barrier,  scratch,     local_id,       local_range,
+                   group_id, group_range, max_local_range};
+}
+
+inline std::barrier<> *detail::get_barrier(sycl::sub_group &group) {
+  return group.m_barrier;
+}
+
+inline std::vector<std::vector<std::byte>> *
+detail::get_scratch(sycl::sub_group &group) {
+  return group.m_scratch;
 }
 
 } // namespace sycl

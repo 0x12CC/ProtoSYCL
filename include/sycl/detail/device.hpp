@@ -416,7 +416,7 @@ device::get_info<info::device::max_work_item_sizes<2>>() const {
 template <>
 inline typename info::device::max_work_item_sizes<3>::return_type
 device::get_info<info::device::max_work_item_sizes<3>>() const {
-  return range{2, 4, 4};
+  return range{4, 4, 4};
 }
 
 template <>
@@ -469,6 +469,12 @@ template <>
 inline typename info::device::max_mem_alloc_size::return_type
 device::get_info<info::device::max_mem_alloc_size>() const {
   return 8192;
+}
+
+template <>
+inline typename info::device::local_mem_size::return_type
+device::get_info<info::device::local_mem_size>() const {
+  return 1024;
 }
 
 } // namespace sycl

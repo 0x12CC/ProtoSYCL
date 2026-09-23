@@ -1,8 +1,8 @@
 #pragma once
 
-#include "id.hpp"
 #include "device_event.hpp"
 #include "group.hpp"
+#include "id.hpp"
 #include "multi_ptr.hpp"
 #include "nd_range.hpp"
 #include "sub_group.hpp"
@@ -14,8 +14,10 @@ template <int Dimensions> class nd_item;
 namespace detail {
 
 template <int Dimensions>
-nd_item<Dimensions> make_nd_item(std::barrier<> *, id<Dimensions>,
-                                 id<Dimensions>, nd_range<Dimensions>);
+nd_item<Dimensions> make_nd_item(std::barrier<> *, std::barrier<> *,
+                                 std::vector<std::vector<std::byte>> *,
+                                 id<Dimensions>, id<Dimensions>,
+                                 nd_range<Dimensions>);
 
 } // namespace detail
 
@@ -49,7 +51,8 @@ public:
 
   group<Dimensions> get_group() const {
     return detail::make_group<Dimensions>(
-        m_barrier, detail::make_item(m_global, m_range.get_global_range()),
+        m_barrier, m_scratch,
+        detail::make_item(m_global, m_range.get_global_range()),
         detail::make_item(m_local, m_range.get_local_range()));
   }
 
@@ -62,8 +65,9 @@ public:
     const std::uint32_t number_of_sub_groups =
         (m_range.get_local_range().size() + sub_group_size - 1) /
         sub_group_size;
-    return detail::make_sub_group(local_id, local_range, group_id,
-                                  number_of_sub_groups, sub_group_size);
+    return detail::make_sub_group(m_sub_group_barrier, m_scratch, local_id,
+                                  local_range, group_id, number_of_sub_groups,
+                                  sub_group_size);
   }
 
   std::size_t get_group(int dimension) const {
@@ -178,16 +182,22 @@ public:
   }
 
 private:
-  nd_item(std::barrier<> *barrier, id<Dimensions> globalID,
+  nd_item(std::barrier<> *barrier, std::barrier<> *sub_group_barrier,
+          std::vector<std::vector<std::byte>> *scratch, id<Dimensions> globalID,
           id<Dimensions> localID, nd_range<Dimensions> range)
-      : m_barrier{barrier}, m_global{globalID}, m_local{localID},
+      : m_barrier{barrier}, m_sub_group_barrier{sub_group_barrier},
+        m_scratch{scratch}, m_global{globalID}, m_local{localID},
         m_range{range} {}
 
   template <int Dims>
-  friend nd_item<Dims> detail::make_nd_item(std::barrier<> *, id<Dims>,
-                                            id<Dims>, nd_range<Dims>);
+  friend nd_item<Dims>
+  detail::make_nd_item(std::barrier<> *, std::barrier<> *,
+                       std::vector<std::vector<std::byte>> *, id<Dims>,
+                       id<Dims>, nd_range<Dims>);
 
   std::barrier<> *m_barrier;
+  std::barrier<> *m_sub_group_barrier;
+  std::vector<std::vector<std::byte>> *m_scratch;
   id<Dimensions> m_global;
   id<Dimensions> m_local;
   nd_range<Dimensions> m_range;
@@ -195,9 +205,12 @@ private:
 
 template <int Dimensions>
 nd_item<Dimensions>
-detail::make_nd_item(std::barrier<> *barrier, id<Dimensions> global,
-                     id<Dimensions> local, nd_range<Dimensions> range) {
-  return nd_item<Dimensions>{barrier, global, local, range};
+detail::make_nd_item(std::barrier<> *barrier, std::barrier<> *sub_group_barrier,
+                     std::vector<std::vector<std::byte>> *scratch,
+                     id<Dimensions> global, id<Dimensions> local,
+                     nd_range<Dimensions> range) {
+  return nd_item<Dimensions>{barrier, sub_group_barrier, scratch, global, local,
+                             range};
 }
 
 } // namespace sycl

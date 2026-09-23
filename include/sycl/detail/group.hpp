@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <barrier>
+#include <vector>
 
 #include "device_event.hpp"
 #include "h_item.hpp"
@@ -20,11 +21,15 @@ class group;
 namespace detail {
 
 template <int Dimensions>
-group<Dimensions> make_group(std::barrier<> *, item<Dimensions, false>,
-                             item<Dimensions, false>);
+group<Dimensions> make_group(std::barrier<> *,
+                             std::vector<std::vector<std::byte>> *,
+                             item<Dimensions, false>, item<Dimensions, false>);
 
 template <int Dimensions>
 std::barrier<> *get_barrier(sycl::group<Dimensions> &);
+
+template <int Dimensions>
+std::vector<std::vector<std::byte>> *get_scratch(sycl::group<Dimensions> &);
 
 } // namespace detail
 
@@ -219,38 +224,47 @@ private:
   item<Dimensions, false>
   get_group_item(const item<Dimensions, false> &global,
                  const item<Dimensions, false> &local) const {
-    const range<Dimensions> group_range = global.get_range() / local.get_range();
+    const range<Dimensions> group_range =
+        global.get_range() / local.get_range();
     const id<Dimensions> group_id = global.get_id() / id{local.get_range()};
     return detail::make_item(group_id, group_range);
   }
 
-  group(std::barrier<> *barrier, item<Dimensions, false> global,
-        item<Dimensions, false> local)
-      : m_barrier{barrier}, m_global{global}, m_local{local},
-        m_item{get_group_item(global, local)} {}
+  group(std::barrier<> *barrier, std::vector<std::vector<std::byte>> *scratch,
+        item<Dimensions, false> global, item<Dimensions, false> local)
+      : m_barrier{barrier}, m_scratch{scratch}, m_global{global},
+        m_local{local}, m_item{get_group_item(global, local)} {}
 
   std::barrier<> *m_barrier;
+  std::vector<std::vector<std::byte>> *m_scratch;
   item<Dimensions, false> m_global;
   item<Dimensions, false> m_local;
   item<Dimensions, false> m_item;
 
-  friend group<Dimensions>
-  detail::make_group<Dimensions>(std::barrier<> *, item<Dimensions, false>,
-                                 item<Dimensions, false>);
+  friend group<Dimensions> detail::make_group<Dimensions>(
+      std::barrier<> *, std::vector<std::vector<std::byte>> *,
+      item<Dimensions, false>, item<Dimensions, false>);
 
   friend std::barrier<> *detail::get_barrier<Dimensions>(group<Dimensions> &);
+
+  friend std::vector<std::vector<std::byte>> *detail::get_scratch<Dimensions>(group<Dimensions> &);
 };
 
 template <int Dimensions>
-group<Dimensions> detail::make_group(std::barrier<> *barrier,
-                                     item<Dimensions, false> global,
-                                     item<Dimensions, false> local) {
-  return group<Dimensions>{barrier, global, local};
+group<Dimensions> detail::make_group(
+    std::barrier<> *barrier, std::vector<std::vector<std::byte>> *scratch,
+    item<Dimensions, false> global, item<Dimensions, false> local) {
+  return group<Dimensions>{barrier, scratch, global, local};
 }
 
 template <int Dimensions>
 std::barrier<> *detail::get_barrier(sycl::group<Dimensions> &group) {
   return group.m_barrier;
+}
+
+template <int Dimensions>
+std::vector<std::vector<std::byte>> *detail::get_scratch(sycl::group<Dimensions> &group) {
+  return group.m_scratch;
 }
 
 } // namespace sycl

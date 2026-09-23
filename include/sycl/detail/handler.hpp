@@ -77,6 +77,19 @@ void nd_launch(nd_range<Dimensions> executionRange, const LaunchFn &launch)
   std::barrier work_group_barrier{
       static_cast<std::ptrdiff_t>(local_range.size())};
 
+  constexpr std::uint32_t sub_group_size = 32;
+  const std::uint32_t sub_group_count =
+      (local_range.size() + sub_group_size - 1) / sub_group_size;
+  std::vector<std::unique_ptr<std::barrier<>>> sub_group_barriers;
+  sub_group_barriers.reserve(sub_group_count);
+  for (std::uint32_t i = 0; i < sub_group_count; i++)
+    sub_group_barriers.emplace_back(std::make_unique<std::barrier<>>(
+        static_cast<std::ptrdiff_t>(i == sub_group_count - 1
+                                        ? local_range.size() % sub_group_size
+                                        : sub_group_size)));
+
+  std::vector<std::vector<std::byte>> scratch(local_range.size());
+
   auto work = [&](int index) {
     auto &lane = lanes[index];
     auto &tasks = lane.tasks;
@@ -106,8 +119,12 @@ void nd_launch(nd_range<Dimensions> executionRange, const LaunchFn &launch)
     for (std::size_t idx = 0; idx < local_range.size(); idx++) {
       const id<Dimensions> local_id = detail::unlinearize(idx, local_range);
       const id<Dimensions> global_id = global_offset + offset + local_id;
-      const nd_item<Dimensions> item = detail::make_nd_item(
-          &work_group_barrier, global_id, local_id, executionRange);
+      const std::uint32_t sub_group_id = idx / sub_group_size;
+      std::barrier<> *sub_group_barrier =
+          sub_group_barriers[sub_group_id].get();
+      const nd_item<Dimensions> item =
+          detail::make_nd_item(&work_group_barrier, sub_group_barrier, &scratch,
+                               global_id, local_id, executionRange);
       {
         std::unique_lock<std::mutex> lock(lanes[idx].queue_mutex);
         lanes[idx].tasks.push(item);
@@ -432,8 +449,8 @@ public:
       const auto launch = [&](const id<Dimensions> offset) {
         const id<Dimensions> local_id{};
         const id<Dimensions> global_id = offset + local_id;
-        const nd_item<Dimensions> item =
-            detail::make_nd_item(nullptr, global_id, local_id, execution_range);
+        const nd_item<Dimensions> item = detail::make_nd_item(
+            nullptr, nullptr, nullptr, global_id, local_id, execution_range);
 
         group<Dimensions> g = item.get_group();
         if constexpr (std::is_invocable_v<WorkgroupFunctionType,

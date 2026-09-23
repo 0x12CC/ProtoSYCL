@@ -84,7 +84,8 @@ add_library(ProtoSYCL STATIC
     include/sycl/detail/exception.hpp
     include/sycl/detail/function_objects.hpp
     include/sycl/detail/future.hpp
-    include/sycl/detail/group_barrier.hpp
+    include/sycl/detail/group_algorithms.hpp
+    include/sycl/detail/group_functions.hpp
     include/sycl/detail/group.hpp
     include/sycl/detail/h_item.hpp
     include/sycl/detail/half.hpp
