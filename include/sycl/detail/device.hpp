@@ -79,6 +79,7 @@ struct preferred_vector_width_char : detail::descriptor<std::uint32_t> {};
 struct preferred_vector_width_short : detail::descriptor<std::uint32_t> {};
 struct preferred_vector_width_int : detail::descriptor<std::uint32_t> {};
 struct preferred_vector_width_long : detail::descriptor<std::uint32_t> {};
+struct preferred_vector_width_long_long : detail::descriptor<std::uint32_t> {};
 struct preferred_vector_width_float : detail::descriptor<std::uint32_t> {};
 struct preferred_vector_width_double : detail::descriptor<std::uint32_t> {};
 struct preferred_vector_width_half : detail::descriptor<std::uint32_t> {};
@@ -86,6 +87,7 @@ struct native_vector_width_char : detail::descriptor<std::uint32_t> {};
 struct native_vector_width_short : detail::descriptor<std::uint32_t> {};
 struct native_vector_width_int : detail::descriptor<std::uint32_t> {};
 struct native_vector_width_long : detail::descriptor<std::uint32_t> {};
+struct native_vector_width_long_long : detail::descriptor<std::uint32_t> {};
 struct native_vector_width_float : detail::descriptor<std::uint32_t> {};
 struct native_vector_width_double : detail::descriptor<std::uint32_t> {};
 struct native_vector_width_half : detail::descriptor<std::uint32_t> {};
@@ -144,7 +146,7 @@ struct queue_profiling : detail::descriptor<bool> {};
 // Deprecated
 struct built_in_kernels : detail::descriptor<std::vector<std::string>> {};
 struct built_in_kernel_ids : detail::descriptor<std::vector<kernel_id>> {};
-struct platform : detail::descriptor<platform> {};
+struct platform : detail::descriptor<sycl::platform> {};
 struct name : detail::descriptor<std::string> {};
 struct vendor : detail::descriptor<std::string> {};
 struct driver_version : detail::descriptor<std::string> {};
@@ -342,63 +344,21 @@ device::get_info<info::device::device_type>() const {
 }
 
 template <>
+inline typename info::device::vendor_id::return_type
+device::get_info<info::device::vendor_id>() const {
+  return 0;
+}
+
+template <>
 inline typename info::device::max_compute_units::return_type
 device::get_info<info::device::max_compute_units>() const {
   return 1;
 }
 
 template <>
-inline typename info::device::sub_group_sizes::return_type
-device::get_info<info::device::sub_group_sizes>() const {
-  return {32};
-}
-
-template <>
-inline typename info::device::is_available::return_type
-device::get_info<info::device::is_available>() const {
-  return true;
-}
-
-template <>
-typename info::device::is_compiler_available::return_type inline device::
-    get_info<info::device::is_compiler_available>() const {
-  return false;
-}
-
-template <>
-inline typename info::device::is_linker_available::return_type
-device::get_info<info::device::is_linker_available>() const {
-  return false;
-}
-
-template <>
-inline typename info::device::built_in_kernels::return_type
-device::get_info<info::device::built_in_kernels>() const {
-  return {};
-}
-
-template <>
-inline typename info::device::built_in_kernel_ids::return_type
-device::get_info<info::device::built_in_kernel_ids>() const {
-  return {};
-}
-
-template <>
-inline typename info::device::name::return_type
-device::get_info<info::device::name>() const {
-  return "<sycl device>";
-}
-
-template <>
-inline typename info::device::vendor::return_type
-device::get_info<info::device::vendor>() const {
-  return "<sycl device vendor>";
-}
-
-template <>
-inline typename info::device::version::return_type
-device::get_info<info::device::version>() const {
-  return "v0.1.0";
+inline typename info::device::max_work_item_dimensions::return_type
+device::get_info<info::device::max_work_item_dimensions>() const {
+  return 3;
 }
 
 template <>
@@ -432,37 +392,117 @@ device::get_info<info::device::max_num_sub_groups>() const {
 }
 
 template <>
-inline typename info::device::mem_base_addr_align::return_type
-device::get_info<info::device::mem_base_addr_align>() const {
-  return sizeof(double);
+inline typename info::device::sub_group_sizes::return_type
+device::get_info<info::device::sub_group_sizes>() const {
+  return {32};
 }
 
 template <>
-inline typename info::device::atomic_memory_order_capabilities::return_type
-device::get_info<info::device::atomic_memory_order_capabilities>() const {
-  return {memory_order::relaxed, memory_order::acquire, memory_order::release,
-          memory_order::acq_rel, memory_order::seq_cst};
+inline typename info::device::preferred_vector_width_char::return_type
+device::get_info<info::device::preferred_vector_width_char>() const {
+  return 1;
 }
 
 template <>
-inline typename info::device::atomic_fence_order_capabilities::return_type
-device::get_info<info::device::atomic_fence_order_capabilities>() const {
-  return {memory_order::relaxed, memory_order::acquire, memory_order::release,
-          memory_order::acq_rel, memory_order::seq_cst};
+inline typename info::device::preferred_vector_width_short::return_type
+device::get_info<info::device::preferred_vector_width_short>() const {
+  return 1;
 }
 
 template <>
-inline typename info::device::atomic_memory_scope_capabilities::return_type
-device::get_info<info::device::atomic_memory_scope_capabilities>() const {
-  return {memory_scope::work_item, memory_scope::sub_group,
-          memory_scope::work_group, memory_scope::device, memory_scope::system};
+inline typename info::device::preferred_vector_width_int::return_type
+device::get_info<info::device::preferred_vector_width_int>() const {
+  return 1;
 }
 
 template <>
-inline typename info::device::atomic_fence_scope_capabilities::return_type
-device::get_info<info::device::atomic_fence_scope_capabilities>() const {
-  return {memory_scope::work_item, memory_scope::sub_group,
-          memory_scope::work_group, memory_scope::device, memory_scope::system};
+inline typename info::device::preferred_vector_width_long::return_type
+device::get_info<info::device::preferred_vector_width_long>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::preferred_vector_width_long_long::return_type
+device::get_info<info::device::preferred_vector_width_long_long>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::preferred_vector_width_float::return_type
+device::get_info<info::device::preferred_vector_width_float>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::preferred_vector_width_double::return_type
+device::get_info<info::device::preferred_vector_width_double>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::preferred_vector_width_half::return_type
+device::get_info<info::device::preferred_vector_width_half>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_char::return_type
+device::get_info<info::device::native_vector_width_char>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_short::return_type
+device::get_info<info::device::native_vector_width_short>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_int::return_type
+device::get_info<info::device::native_vector_width_int>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_long::return_type
+device::get_info<info::device::native_vector_width_long>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_long_long::return_type
+device::get_info<info::device::native_vector_width_long_long>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_float::return_type
+device::get_info<info::device::native_vector_width_float>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_double::return_type
+device::get_info<info::device::native_vector_width_double>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::native_vector_width_half::return_type
+device::get_info<info::device::native_vector_width_half>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::max_clock_frequency::return_type
+device::get_info<info::device::max_clock_frequency>() const {
+  return 1000;
+}
+
+template <>
+inline typename info::device::address_bits::return_type
+device::get_info<info::device::address_bits>() const {
+  return sizeof(void *) * 8;
 }
 
 template <>
@@ -472,9 +512,376 @@ device::get_info<info::device::max_mem_alloc_size>() const {
 }
 
 template <>
+inline typename info::device::image_support::return_type
+device::get_info<info::device::image_support>() const {
+  return false;
+}
+
+template <>
+inline typename info::device::max_read_image_args::return_type
+device::get_info<info::device::max_read_image_args>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::max_write_image_args::return_type
+device::get_info<info::device::max_write_image_args>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::image2d_max_height::return_type
+device::get_info<info::device::image2d_max_height>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::image2d_max_width::return_type
+device::get_info<info::device::image2d_max_width>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::image3d_max_height::return_type
+device::get_info<info::device::image3d_max_height>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::image3d_max_width::return_type
+device::get_info<info::device::image3d_max_width>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::image3d_max_depth::return_type
+device::get_info<info::device::image3d_max_depth>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::image_max_buffer_size::return_type
+device::get_info<info::device::image_max_buffer_size>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::max_samplers::return_type
+device::get_info<info::device::max_samplers>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::max_parameter_size::return_type
+device::get_info<info::device::max_parameter_size>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::mem_base_addr_align::return_type
+device::get_info<info::device::mem_base_addr_align>() const {
+  return sizeof(double);
+}
+
+template <>
+inline typename info::device::half_fp_config::return_type
+device::get_info<info::device::half_fp_config>() const {
+  return {};
+}
+
+template <>
+inline typename info::device::single_fp_config::return_type
+device::get_info<info::device::single_fp_config>() const {
+  return {
+      info::fp_config::inf_nan,
+      info::fp_config::round_to_nearest,
+      info::fp_config::round_to_zero,
+      info::fp_config::fma,
+  };
+}
+
+template <>
+inline typename info::device::double_fp_config::return_type
+device::get_info<info::device::double_fp_config>() const {
+  return {
+      info::fp_config::inf_nan,
+      info::fp_config::round_to_nearest,
+      info::fp_config::round_to_zero,
+      info::fp_config::fma,
+  };
+}
+
+template <>
+inline typename info::device::global_mem_cache_type::return_type
+device::get_info<info::device::global_mem_cache_type>() const {
+  return info::global_mem_cache_type::none;
+}
+
+template <>
+inline typename info::device::global_mem_cache_line_size::return_type
+device::get_info<info::device::global_mem_cache_line_size>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::global_mem_cache_size::return_type
+device::get_info<info::device::global_mem_cache_size>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::global_mem_size::return_type
+device::get_info<info::device::global_mem_size>() const {
+  return 8192;
+}
+
+template <>
+inline typename info::device::max_constant_buffer_size::return_type
+device::get_info<info::device::max_constant_buffer_size>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::max_constant_args::return_type
+device::get_info<info::device::max_constant_args>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::local_mem_type::return_type
+device::get_info<info::device::local_mem_type>() const {
+  return info::local_mem_type::local;
+}
+
+template <>
 inline typename info::device::local_mem_size::return_type
 device::get_info<info::device::local_mem_size>() const {
   return 1024;
+}
+
+template <>
+inline typename info::device::error_correction_support::return_type
+device::get_info<info::device::error_correction_support>() const {
+  return false;
+}
+
+template <>
+inline typename info::device::host_unified_memory::return_type
+device::get_info<info::device::host_unified_memory>() const {
+  return true;
+}
+
+template <>
+inline typename info::device::atomic_memory_order_capabilities::return_type
+device::get_info<info::device::atomic_memory_order_capabilities>() const {
+  return {
+      memory_order::relaxed, memory_order::acquire, memory_order::release,
+      memory_order::acq_rel, memory_order::seq_cst,
+  };
+}
+
+template <>
+inline typename info::device::atomic_fence_order_capabilities::return_type
+device::get_info<info::device::atomic_fence_order_capabilities>() const {
+  return {
+      memory_order::relaxed, memory_order::acquire, memory_order::release,
+      memory_order::acq_rel, memory_order::seq_cst,
+  };
+}
+
+template <>
+inline typename info::device::atomic_memory_scope_capabilities::return_type
+device::get_info<info::device::atomic_memory_scope_capabilities>() const {
+  return {
+      memory_scope::work_item,  memory_scope::sub_group,
+      memory_scope::work_group, memory_scope::device,
+      memory_scope::system,
+  };
+}
+
+template <>
+inline typename info::device::atomic_fence_scope_capabilities::return_type
+device::get_info<info::device::atomic_fence_scope_capabilities>() const {
+  return {
+      memory_scope::work_item,  memory_scope::sub_group,
+      memory_scope::work_group, memory_scope::device,
+      memory_scope::system,
+  };
+}
+
+template <>
+inline typename info::device::profiling_timer_resolution::return_type
+device::get_info<info::device::profiling_timer_resolution>() const {
+  return 1;
+}
+
+template <>
+inline typename info::device::is_endian_little::return_type
+device::get_info<info::device::is_endian_little>() const {
+  return true;
+}
+
+template <>
+inline typename info::device::is_available::return_type
+device::get_info<info::device::is_available>() const {
+  return true;
+}
+
+template <>
+typename info::device::is_compiler_available::return_type inline device::
+    get_info<info::device::is_compiler_available>() const {
+  return false;
+}
+
+template <>
+inline typename info::device::is_linker_available::return_type
+device::get_info<info::device::is_linker_available>() const {
+  return false;
+}
+
+template <>
+inline typename info::device::execution_capabilities::return_type
+device::get_info<info::device::execution_capabilities>() const {
+  return {info::execution_capability::exec_kernel};
+}
+
+template <>
+inline typename info::device::queue_profiling::return_type
+device::get_info<info::device::queue_profiling>() const {
+  return true;
+}
+
+template <>
+inline typename info::device::built_in_kernels::return_type
+device::get_info<info::device::built_in_kernels>() const {
+  return {};
+}
+
+template <>
+inline typename info::device::built_in_kernel_ids::return_type
+device::get_info<info::device::built_in_kernel_ids>() const {
+  return {};
+}
+
+template <>
+typename info::device::platform::return_type
+device::get_info<info::device::platform>() const;
+
+template <>
+inline typename info::device::name::return_type
+device::get_info<info::device::name>() const {
+  return "<sycl device>";
+}
+
+template <>
+inline typename info::device::vendor::return_type
+device::get_info<info::device::vendor>() const {
+  return "<sycl device vendor>";
+}
+
+template <>
+inline typename info::device::driver_version::return_type
+device::get_info<info::device::driver_version>() const {
+  return "v0.1.0";
+}
+
+template <>
+inline typename info::device::profile::return_type
+device::get_info<info::device::profile>() const {
+  sycl::detail::throw_sycl_exception(
+      errc::invalid, "The backend of this device is not OpenCL");
+}
+
+template <>
+inline typename info::device::version::return_type
+device::get_info<info::device::version>() const {
+  return "v0.1.0";
+}
+
+template <>
+inline typename info::device::backend_version::return_type
+device::get_info<info::device::backend_version>() const {
+  return "v0.1.0";
+}
+
+template <>
+inline typename info::device::aspects::return_type
+device::get_info<info::device::aspects>() const {
+  return {
+      aspect::cpu,
+      aspect::gpu,
+      aspect::accelerator,
+      aspect::custom,
+      aspect::emulated,
+      aspect::host_debuggable,
+      aspect::fp16,
+      aspect::fp64,
+      aspect::atomic64,
+      aspect::image,
+      // aspect::online_compiler,
+      // aspect::online_linker,
+      aspect::queue_profiling,
+      aspect::usm_device_allocations,
+      aspect::usm_host_allocations,
+      aspect::usm_atomic_host_allocations,
+      aspect::usm_shared_allocations,
+      aspect::usm_atomic_shared_allocations,
+      aspect::usm_system_allocations,
+  };
+}
+
+template <>
+inline typename info::device::extensions::return_type
+device::get_info<info::device::extensions>() const {
+  return {};
+}
+
+template <>
+inline typename info::device::printf_buffer_size::return_type
+device::get_info<info::device::printf_buffer_size>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::preferred_interop_user_sync::return_type
+device::get_info<info::device::preferred_interop_user_sync>() const {
+  return true;
+}
+
+template <>
+inline typename info::device::parent_device::return_type
+device::get_info<info::device::parent_device>() const {
+  return device{};
+}
+
+template <>
+inline typename info::device::partition_max_sub_devices::return_type
+device::get_info<info::device::partition_max_sub_devices>() const {
+  return 0;
+}
+
+template <>
+inline typename info::device::partition_properties::return_type
+device::get_info<info::device::partition_properties>() const {
+  return {info::partition_property::no_partition};
+}
+
+template <>
+inline typename info::device::partition_affinity_domains::return_type
+device::get_info<info::device::partition_affinity_domains>() const {
+  return {info::partition_affinity_domain::not_applicable};
+}
+
+template <>
+inline typename info::device::partition_type_property::return_type
+device::get_info<info::device::partition_type_property>() const {
+  return info::partition_property::no_partition;
+}
+
+template <>
+inline typename info::device::partition_type_affinity_domain::return_type
+device::get_info<info::device::partition_type_affinity_domain>() const {
+  return info::partition_affinity_domain::not_applicable;
 }
 
 } // namespace sycl

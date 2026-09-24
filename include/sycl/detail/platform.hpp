@@ -69,6 +69,12 @@ private:
 };
 
 template <>
+inline typename info::device::platform::return_type
+device::get_info<info::device::platform>() const {
+  return platform{};
+}
+
+template <>
 inline typename info::platform::name::return_type
 platform::get_info<info::platform::name>() const {
   return "<sycl platform>";

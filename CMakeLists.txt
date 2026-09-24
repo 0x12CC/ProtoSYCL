@@ -149,15 +149,17 @@ target_compile_options(ProtoSYCL
 )
 add_dependencies(ProtoSYCL ProtoSYCLCompilerDependencies)
 
-# Testing
-enable_testing()
+# Build tests only when this is the top-level project
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+    enable_testing()
 
-function(add_protosycl_test target_name source_file)
-    add_executable(${target_name} ${source_file})
-    target_link_libraries(${target_name} PRIVATE ProtoSYCL)
-    add_test(NAME ${target_name} COMMAND ${target_name})
-endfunction(add_protosycl_test)
+    function(add_protosycl_test target_name source_file)
+        add_executable(${target_name} ${source_file})
+        target_link_libraries(${target_name} PRIVATE ProtoSYCL)
+        add_test(NAME ${target_name} COMMAND ${target_name})
+    endfunction(add_protosycl_test)
 
-add_protosycl_test(example_test test/example.cpp)
-add_protosycl_test(typical_test test/typical.cpp)
-add_protosycl_test(attrs_test test/attrs.cpp)
+    add_protosycl_test(example_test test/example.cpp)
+    add_protosycl_test(typical_test test/typical.cpp)
+    add_protosycl_test(attrs_test test/attrs.cpp)
+endif()
