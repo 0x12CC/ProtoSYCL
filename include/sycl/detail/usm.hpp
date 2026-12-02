@@ -49,7 +49,7 @@ public:
   usm_allocator(const usm_allocator &other) = default;
   usm_allocator(usm_allocator &&) noexcept = default;
   usm_allocator &operator=(const usm_allocator &) = default;
-  usm_allocator &operator=(usm_allocator &&) = default;
+  usm_allocator &operator=(usm_allocator &&) noexcept = default;
 
   template <class U>
   usm_allocator(usm_allocator<U, AllocKind, Alignment> const &other) noexcept
@@ -69,6 +69,14 @@ public:
     delete[] Ptr;
   }
 
+  template <typename Property> bool has_property() const noexcept {
+    return detail::has_property<Property>(m_propList);
+  }
+
+  template <typename Property> Property get_property() const {
+    return detail::get_property<Property>(m_propList);
+  }
+
   /// Equality Comparison
   ///
   /// Allocators only compare equal if they are of the same USM kind, alignment,
@@ -76,8 +84,8 @@ public:
   template <class U, usm::alloc AllocKindU, std::size_t AlignmentU>
   friend bool operator==(const usm_allocator<T, AllocKind, Alignment> &lhs,
                          const usm_allocator<U, AllocKindU, AlignmentU> &rhs) {
-    return (AllocKind == AllocKindU) && (Alignment == AlignmentU) &&
-           (lhs.m_context == rhs.m_context) && (lhs.m_device == rhs.m_device);
+    return (AllocKind == AllocKindU) && (lhs.m_context == rhs.m_context) &&
+           (lhs.m_device == rhs.m_device);
   }
 
   /// Inequality Comparison
