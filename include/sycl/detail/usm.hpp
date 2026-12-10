@@ -50,7 +50,7 @@ public:
   usm_allocator(const usm_allocator &other) = default;
   usm_allocator(usm_allocator &&) noexcept = default;
   usm_allocator &operator=(const usm_allocator &) = default;
-  usm_allocator &operator=(usm_allocator &&) = default;
+  usm_allocator &operator=(usm_allocator &&) noexcept = default;
 
   template <class U>
   usm_allocator(usm_allocator<U, AllocKind, Alignment> const &other) noexcept
